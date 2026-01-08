@@ -15,6 +15,15 @@ class CorpusChunk:
 
 
 @dataclass
+class Chapter:
+    order: int
+    title: str
+    summary: str
+    generated: bool = False
+    content: Optional[str] = None
+
+
+@dataclass
 class Corpus:
     corpus_id: str
     folder_path: str
@@ -30,6 +39,7 @@ class Project:
     prompt: str
     chapter_count: int
     style_profile: Dict[str, Any]
+    chapters: List[Chapter] = field(default_factory=list)
 
 
 CORPORA: Dict[str, Corpus] = {}

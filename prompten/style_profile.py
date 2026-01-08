@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any, Dict, List
 
-from storage import CorpusChunk
+from .storage import CorpusChunk
 
 
 _COMMON_THAI_PRONOUNS = [

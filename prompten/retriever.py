@@ -3,7 +3,7 @@ from __future__ import annotations
 import random
 from typing import Any, Dict, List
 
-from storage import Corpus, CorpusChunk
+from .storage import Corpus, CorpusChunk
 
 
 def _match_preset(chunk: CorpusChunk, preset: Dict[str, Any]) -> bool:

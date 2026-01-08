@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prompten-prototype"
+version = "0.1.0"
+description = "Prompten Prototype 01"
+authors = [
+    {name = "Your Name", email = "your.email@example.com"},
+]
+dependencies = [
+    "fastapi",
+    "pydantic",
+    "uvicorn",
+    "pytest",
+    "pytest-asyncio",
+    "httpx",
+    "psycopg2-binary",
+    "anthropic",
+    "python-dotenv",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["prompten*"]
