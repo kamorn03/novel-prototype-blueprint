@@ -48,13 +48,14 @@ class BootstrapProjectResponse(BaseModel):
     preset_id: str
     project_title: str
     style_profile: Dict[str, Any]
+    chapters: List[Dict[str, Any]]
 
 
 class GenerateChapterRequest(BaseModel):
     project_id: str
     chapter_order: int = Field(ge=1)
-    chapter_title: str
-    chapter_summary: str
+    chapter_title: Optional[str] = None
+    chapter_summary: Optional[str] = None
     target_words: int = Field(default=1500, ge=200, le=20000)
 
 

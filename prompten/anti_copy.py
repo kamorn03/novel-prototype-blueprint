@@ -3,12 +3,12 @@ from __future__ import annotations
 from difflib import SequenceMatcher
 from typing import Any, Dict, List, Tuple
 
-from storage import CorpusChunk
+from .storage import CorpusChunk
 
 
 def similarity(a: str, b: str) -> float:
     # simple baseline; production should use embedding + ngram overlap
-    return SequenceMatcher(None, a, b).ratio()
+    return SequenceMatcher(None, a.lower(), b.lower()).ratio()
 
 
 def anti_copy_check(draft: str, corpus_chunks: List[CorpusChunk], *, threshold: float = 0.55, k: int = 5) -> Dict[str, Any]:

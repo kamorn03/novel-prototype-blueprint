@@ -4,7 +4,7 @@ import os
 import re
 from typing import Iterable, List, Optional, Tuple
 
-from storage import CorpusChunk
+from .storage import CorpusChunk
 
 
 _CHAPTER_RE = re.compile(r"chapter(\d+)", re.IGNORECASE)

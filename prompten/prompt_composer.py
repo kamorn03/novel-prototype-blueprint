@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-from storage import CorpusChunk, Project
+from .storage import CorpusChunk, Project
 
 
 def compose_chapter_prompt(
