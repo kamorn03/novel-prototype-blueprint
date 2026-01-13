@@ -1,3 +1,11 @@
 fastapi
 pydantic
 uvicorn
+pytest
+pytest-asyncio
+httpx
+psycopg2-binary
+anthropic
+python-dotenv
+langchain>=0.1.0
+langchain-anthropic>=0.1.0

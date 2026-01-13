@@ -30,21 +30,23 @@ def init_database():
         with open(schema_file, 'r') as f:
             schema_sql = f.read()
 
-        with conn.cursor() as cursor:
+        cursor = conn.cursor()
+        try:
             cursor.execute(schema_sql)
+            print("✅ Database initialized successfully!")
 
-        print("✅ Database initialized successfully!")
+            # Verify tables were created
+            cursor.execute("""
+                SELECT table_name
+                FROM information_schema.tables
+                WHERE table_schema = 'public'
+                ORDER BY table_name;
+            """)
 
-        # Verify tables were created
-        cursor.execute("""
-            SELECT table_name
-            FROM information_schema.tables
-            WHERE table_schema = 'public'
-            ORDER BY table_name;
-        """)
-
-        tables = [row[0] for row in cursor.fetchall()]
-        print(f"Created tables: {', '.join(tables)}")
+            tables = [row[0] for row in cursor.fetchall()]
+            print(f"Created tables: {', '.join(tables)}")
+        finally:
+            cursor.close()
 
     except psycopg2.Error as e:
         print(f"❌ Database error: {e}")

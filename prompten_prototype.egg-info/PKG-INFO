@@ -6,3 +6,11 @@ Author-email: Your Name <your.email@example.com>
 Requires-Dist: fastapi
 Requires-Dist: pydantic
 Requires-Dist: uvicorn
+Requires-Dist: pytest
+Requires-Dist: pytest-asyncio
+Requires-Dist: httpx
+Requires-Dist: psycopg2-binary
+Requires-Dist: anthropic
+Requires-Dist: python-dotenv
+Requires-Dist: langchain>=0.1.0
+Requires-Dist: langchain-anthropic>=0.1.0

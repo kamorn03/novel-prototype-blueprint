@@ -61,8 +61,48 @@ CREATE TABLE chapters (
     UNIQUE(project_id, order_num)
 );
 
+
+-- World Settings table
+CREATE TABLE world_settings (
+    world_id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    description TEXT NOT NULL,
+    rules TEXT, -- JSON array of rules
+    cultural_notes TEXT,
+    geography TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (project_id) REFERENCES projects(project_id) ON DELETE CASCADE
+);
+
+-- Character Profiles table
+CREATE TABLE character_profiles (
+    character_id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    description TEXT NOT NULL,
+    personality TEXT,
+    backstory TEXT,
+    relationships TEXT, -- JSON
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (project_id) REFERENCES projects(project_id) ON DELETE CASCADE
+);
+
+-- Writing Rules table
+CREATE TABLE writing_rules (
+    rule_id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    description TEXT NOT NULL,
+    category TEXT, -- e.g., "Style", "Plot", "Character"
+    severity TEXT, -- "Strict", "Guideline"
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (project_id) REFERENCES projects(project_id) ON DELETE CASCADE
+);
+
 -- Indexes for better performance
 CREATE INDEX idx_corpus_chunks_corpus_id ON corpus_chunks(corpus_id);
 CREATE INDEX idx_chapters_project_id ON chapters(project_id);
 CREATE INDEX idx_projects_corpus_id ON projects(corpus_id);
 CREATE INDEX idx_projects_preset_id ON projects(preset_id);
+CREATE INDEX idx_world_settings_project_id ON world_settings(project_id);
+CREATE INDEX idx_character_profiles_project_id ON character_profiles(project_id);

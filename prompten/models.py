@@ -65,3 +65,32 @@ class GenerateChapterResponse(BaseModel):
     prompt: str
     mock_draft: str
     anti_copy: Dict[str, Any]
+
+
+class WorldSetting(BaseModel):
+    world_id: str
+    project_id: str
+    description: str
+    rules: List[str] = Field(default_factory=list)
+    cultural_notes: Optional[str] = None
+    geography: Optional[str] = None
+
+
+class CharacterProfile(BaseModel):
+    character_id: str
+    project_id: str
+    name: str
+    role: str
+    description: str
+    personality: Optional[str] = None
+    backstory: Optional[str] = None
+    relationships: Dict[str, str] = Field(default_factory=dict)
+
+
+class WritingRule(BaseModel):
+    rule_id: str
+    project_id: str
+    description: str
+    category: Optional[str] = "General"
+    severity: Literal["Strict", "Guideline"] = "Guideline"
+

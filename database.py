@@ -49,7 +49,47 @@ class InMemoryStorage:
 
     def close(self):
         """No-op for in-memory storage"""
+    def close(self):
+        """No-op for in-memory storage"""
         pass
+
+    def update_chapter_content(self, project_id: str, order_num: int, content: str) -> None:
+        """Update the content of a specific chapter"""
+        project = self.projects.get(project_id)
+        if project:
+            for chapter in project.chapters:
+                if chapter.order == order_num:
+                    chapter.content = content
+                    chapter.generated = True
+    def update_chapter_content(self, project_id: str, order_num: int, content: str) -> None:
+        """Update the content of a specific chapter"""
+        project = self.projects.get(project_id)
+        if project:
+            for chapter in project.chapters:
+                if chapter.order == order_num:
+                    chapter.content = content
+                    chapter.generated = True
+                    break
+
+    def save_world_setting(self, world: Any) -> None:
+        pass # Mock
+
+    def save_character_profile(self, char: Any) -> None:
+        pass # Mock
+
+    def save_writing_rule(self, rule: Any) -> None:
+        pass # Mock
+
+    def get_writing_rules(self, project_id: str) -> List[Any]:
+        return [] # Mock
+
+
+    def save_writing_rule(self, rule: Any) -> None:
+        pass # Mock
+
+    def get_writing_rules(self, project_id: str) -> List[Any]:
+        return [] # Mock
+
 
 
 logger = logging.getLogger(__name__)
@@ -71,8 +111,8 @@ class DatabaseStorage:
         self.conn.autocommit = False  # Use transactions
 
         # Enable vector extension if not already enabled
-        with self.conn.cursor() as cursor:
-            cursor.execute("CREATE EXTENSION IF NOT EXISTS vector;")
+        # with self.conn.cursor() as cursor:
+        #     cursor.execute("CREATE EXTENSION IF NOT EXISTS vector;")
         self.conn.commit()
 
     def _execute_query(self, query: str, params: tuple = None, fetch: bool = False):
@@ -210,7 +250,100 @@ class DatabaseStorage:
                 """, chapter_data)
 
         self.conn.commit()
+        self.conn.commit()
         logger.info(f"Saved project {project.project_id} with {len(project.chapters)} chapters")
+
+    def update_chapter_content(self, project_id: str, order_num: int, content: str) -> None:
+        """Update the content of a specific chapter"""
+        with self.conn.cursor() as cursor:
+            cursor.execute("""
+                UPDATE chapters 
+                SET content = %s, generated = true, updated_at = CURRENT_TIMESTAMP
+                WHERE project_id = %s AND order_num = %s
+            """, (content, project_id, order_num))
+        self.conn.commit()
+
+    def save_world_setting(self, world: Any) -> None:
+        """Save world setting"""
+        with self.conn.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO world_settings (world_id, project_id, description, rules, cultural_notes, geography)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (world_id) DO UPDATE SET
+                    description = EXCLUDED.description,
+                    rules = EXCLUDED.rules,
+                    cultural_notes = EXCLUDED.cultural_notes,
+                    geography = EXCLUDED.geography
+            """, (
+                world.world_id, world.project_id, world.description, 
+                json.dumps(world.rules), world.cultural_notes, world.geography
+            ))
+        self.conn.commit()
+
+    def save_character_profile(self, char: Any) -> None:
+        """Save character profile"""
+        with self.conn.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO character_profiles (character_id, project_id, name, role, description, personality, backstory, relationships)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (character_id) DO UPDATE SET
+                    name = EXCLUDED.name,
+                    role = EXCLUDED.role,
+                    description = EXCLUDED.description,
+                    personality = EXCLUDED.personality,
+                    backstory = EXCLUDED.backstory,
+                    relationships = EXCLUDED.relationships
+            """, (
+                char.character_id, char.project_id, char.name, char.role, char.description,
+                char.personality, char.backstory, json.dumps(char.relationships)
+            ))
+        self.conn.commit()
+
+    def save_writing_rule(self, rule: Any) -> None:
+        """Save writing rule"""
+        with self.conn.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO writing_rules (rule_id, project_id, description, category, severity)
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (rule_id) DO UPDATE SET
+                    description = EXCLUDED.description,
+                    category = EXCLUDED.category,
+                    severity = EXCLUDED.severity
+            """, (
+                rule.rule_id, rule.project_id, rule.description, rule.category, rule.severity
+            ))
+        self.conn.commit()
+
+    def get_writing_rules(self, project_id: str) -> List[Any]:
+        """Get all writing rules for a project"""
+        with self.conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT rule_id, project_id, description, category, severity 
+                FROM writing_rules WHERE project_id = %s
+            """, (project_id,))
+            rows = cursor.fetchall()
+            
+        from prompten.models import WritingRule
+        rules = []
+        if not rows: return []
+        
+        for r in rows:
+            # Assuming RealDictCursor
+            if isinstance(r, dict):
+                 rules.append(WritingRule(
+                    rule_id=r['rule_id'], 
+                    project_id=r['project_id'], 
+                    description=r['description'], 
+                    category=r['category'], 
+                    severity=r['severity']
+                ))
+            else: # tuple fallback
+                rules.append(WritingRule(
+                    rule_id=r[0], project_id=r[1], description=r[2], category=r[3], severity=r[4]
+                ))
+        return rules
+
+
 
     def get_project(self, project_id: str) -> Optional[Project]:
         """Retrieve a project from database"""

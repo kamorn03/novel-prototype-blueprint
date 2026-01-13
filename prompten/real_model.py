@@ -21,7 +21,7 @@ def generate_chapter_draft(*, chapter_order: int, chapter_title: str, chapter_su
     try:
         # Create the message for Claude
         message = client.messages.create(
-            model="claude-3-5-sonnet-20241022",
+            model="claude-3-haiku-20240307",
             max_tokens=4000,
             temperature=0.7,
             system="You are a skilled novelist specializing in creative writing. You excel at adapting writing styles while creating original content.",
